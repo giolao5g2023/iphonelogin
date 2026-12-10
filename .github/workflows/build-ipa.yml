@@ -1,0 +1,48 @@
+name: Build Unsigned IPA
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-ios-ipa:
+    runs-on: macos-15
+
+    steps:
+      - name: Tai ma nguon
+        uses: actions/checkout@v4
+
+      - name: Cai dat XcodeGen
+        run: brew install xcodegen
+
+      - name: Sinh du an Xcode tu project.yml
+        run: xcodegen generate
+
+      - name: Giai quyet Swift Package Dependencies
+        run: xcodebuild -resolvePackageDependencies -project GioLaoServer.xcodeproj -scheme GioLaoServer
+
+      - name: Build ung dung Release (Khong ky chung chi)
+        run: |
+          xcodebuild clean build \
+            -project GioLaoServer.xcodeproj \
+            -scheme GioLaoServer \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Dong goi thanh file .ipa
+        run: |
+          mkdir -p Payload
+          cp -r "build/Build/Products/Release-iphoneos/GiÃ³ LÃ o Server.app" Payload/
+          zip -r -y GioLaoServer-unsigned.ipa Payload
+
+      - name: Tai len Artifact IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: GioLaoServer-IPA
+          path: GioLaoServer-unsigned.ipa
+          retention-days: 30
