@@ -4,8 +4,13 @@
 <dict>
     <key>CFBundleDevelopmentRegion</key>
     <string>vi</string>
+    <key>CFBundleLocalizations</key>
+    <array>
+        <string>vi</string>
+        <string>en</string>
+    </array>
     <key>CFBundleDisplayName</key>
-    <string>GiÃ³ LÃ o Server</string>
+    <string>Gió Lào Server</string>
     <key>CFBundleExecutable</key>
     <string>$(EXECUTABLE_NAME)</string>
     <key>CFBundleIdentifier</key>
@@ -13,7 +18,7 @@
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
-    <string>$(PRODUCT_NAME)</string>
+    <string>Gió Lào Server</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
@@ -22,21 +27,29 @@
     <string>$(CURRENT_PROJECT_VERSION)</string>
     <key>LSRequiresIPhoneOS</key>
     <true/>
+    <key>UIRequiresFullScreen</key>
+    <true/>
     <key>UIApplicationSceneManifest</key>
     <dict>
         <key>UIApplicationSupportsMultipleScenes</key>
         <false/>
+        <key>UISceneConfigurations</key>
+        <dict/>
     </dict>
     <key>UILaunchScreen</key>
     <dict/>
+    <key>UIStatusBarStyle</key>
+    <string>UIStatusBarStyleDefault</string>
     <key>UISupportedInterfaceOrientations</key>
     <array>
         <string>UIInterfaceOrientationPortrait</string>
+        <string>UIInterfaceOrientationLandscapeLeft</string>
+        <string>UIInterfaceOrientationLandscapeRight</string>
     </array>
     <key>NSFaceIDUsageDescription</key>
-    <string>GiÃ³ LÃ o Server sá»­ dá»¥ng Face ID Ä‘á»ƒ báº£o vá»‡ quyá»n truy cáº­p danh sÃ¡ch router vÃ  cáº¥u hÃ¬nh máº¡ng.</string>
+    <string>Gió Lào Server sử dụng Face ID để bảo vệ quyền truy cập danh sách router và cấu hình mạng.</string>
     <key>NSLocalNetworkUsageDescription</key>
-    <string>GiÃ³ LÃ o Server cáº§n truy cáº­p máº¡ng ná»™i bá»™ Ä‘á»ƒ káº¿t ná»‘i tá»›i router OpenWrt qua LAN.</string>
+    <string>Gió Lào Server cần truy cập mạng nội bộ để kết nối tới router OpenWrt qua LAN.</string>
     <key>NSAppTransportSecurity</key>
     <dict>
         <key>NSAllowsArbitraryLoads</key>

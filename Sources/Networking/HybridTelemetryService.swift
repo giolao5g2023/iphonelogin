@@ -42,7 +42,7 @@ final class HybridRouterTelemetryService: @unchecked Sendable {
         ubusUsername: String?,
         ubusPassword: String?
     ) async throws -> (telemetry: RouterNativeTelemetry, usedEndpoint: RouterEndpointCandidate) {
-        var lastError: Error = SSHRunnerError.connectionFailed("KhÃ´ng cÃ³ Ä‘Æ°á»ng káº¿t ná»‘i kháº£ dá»¥ng.")
+        var lastError: Error = SSHRunnerError.connectionFailed("Không có đường kết nối khả dụng.")
 
         for endpoint in candidates {
             do {

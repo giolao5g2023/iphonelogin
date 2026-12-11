@@ -14,40 +14,40 @@ struct SettingsAndKeysView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Báº£o máº­t á»©ng dá»¥ng") {
-                    Toggle("KhÃ³a báº±ng \(lockManager.biometricTypeLabel)", isOn: $lockManager.isBiometricLockEnabled)
+                Section("Bảo mật ứng dụng") {
+                    Toggle("Khóa bằng \(lockManager.biometricTypeLabel)", isOn: $lockManager.isBiometricLockEnabled)
                 }
 
-                Section("Táº¡o khÃ³a SSH Ed25519 (Keychain)") {
-                    TextField("TÃªn Ä‘á»‹nh danh khÃ³a (Key ID)", text: $newKeyID)
+                Section("Tạo khóa SSH Ed25519 (Keychain)") {
+                    TextField("Tên định danh khóa (Key ID)", text: $newKeyID)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
 
-                    Button("Táº¡o & LÆ°u khÃ³a SSH má»›i") {
+                    Button("Tạo & Lưu khóa SSH mới") {
                         createKey()
                     }
                     .disabled(newKeyID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
 
                     if !generatedPublicKey.isEmpty {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text("Public Key (dÃ¡n vÃ o /etc/dropbear/authorized_keys trÃªn OpenWrt):")
+                            Text("Public Key (dán vào /etc/dropbear/authorized_keys trên OpenWrt):")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                             Text(generatedPublicKey)
                                 .font(.caption2.monospaced())
                                 .textSelection(.enabled)
-                            Button("Sao chÃ©p Public Key") {
+                            Button("Sao chép Public Key") {
                                 UIPasteboard.general.string = generatedPublicKey
-                                statusBanner = "ÄÃ£ sao chÃ©p Public Key vÃ o bá»™ nhá»› táº¡m."
+                                statusBanner = "Đã sao chép Public Key vào bộ nhớ tạm."
                             }
                             .buttonStyle(.borderedProminent)
                         }
                     }
                 }
 
-                Section("KhÃ³a Ä‘ang lÆ°u trong Keychain (\(keyIDs.count))") {
+                Section("Khóa đang lưu trong Keychain (\(keyIDs.count))") {
                     if keyIDs.isEmpty {
-                        Text("ChÆ°a cÃ³ khÃ³a nÃ o.")
+                        Text("Chưa có khóa nào.")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     } else {
@@ -78,7 +78,7 @@ struct SettingsAndKeysView: View {
                     }
                 }
             }
-            .navigationTitle("CÃ i Ä‘áº·t & KhÃ³a SSH")
+            .navigationTitle("Cài đặt & Khóa SSH")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -98,7 +98,7 @@ struct SettingsAndKeysView: View {
         do {
             let info = try keyStore.generateAndSaveKey(keyID: cleanID)
             generatedPublicKey = info.openSSHPublicKey
-            statusBanner = "ÄÃ£ táº¡o khÃ³a \(cleanID) trong Keychain."
+            statusBanner = "Đã tạo khóa \(cleanID) trong Keychain."
             reloadKeys()
         } catch {
             statusBanner = error.localizedDescription

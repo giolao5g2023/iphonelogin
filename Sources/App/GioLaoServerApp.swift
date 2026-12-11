@@ -24,29 +24,67 @@ struct GioLaoServerApp: App {
                     keyStore: keyStore,
                     lockManager: lockManager
                 )
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .blur(radius: lockManager.isLocked ? 14 : 0)
                 .allowsHitTesting(!lockManager.isLocked)
 
                 if lockManager.isLocked {
-                    VStack(spacing: 16) {
-                        Image(systemName: "faceid")
-                            .font(.system(size: 48))
+                    VStack(spacing: 18) {
+                        Image(systemName: lockManager.biometricTypeLabel == "Touch ID" ? "touchid" : "faceid")
+                            .font(.system(size: 52))
                             .foregroundStyle(Color.accentColor)
-                        Text("GiÃ³ LÃ o Server Ä‘ang khÃ³a")
-                            .font(.title3.weight(.bold))
-                        if let err = lockManager.errorMessage {
-                            Text(err).font(.caption).foregroundStyle(.orange)
+
+                        VStack(spacing: 6) {
+                            Text("Gió Lào Server đang khóa")
+                                .font(.title3.weight(.bold))
+                                .multilineTextAlignment(.center)
+                                .fixedSize(horizontal: false, vertical: true)
+
+                            Text("Xác thực bằng \(lockManager.biometricTypeLabel) để truy cập danh sách router và cấu hình mạng.")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                                .multilineTextAlignment(.center)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .padding(.horizontal, 24)
                         }
-                        Button("Má»Ÿ khÃ³a báº±ng \(lockManager.biometricTypeLabel)") {
+
+                        if let err = lockManager.errorMessage, !err.isEmpty {
+                            Text(err)
+                                .font(.caption.weight(.medium))
+                                .foregroundStyle(.orange)
+                                .multilineTextAlignment(.center)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .padding(.horizontal, 24)
+                        }
+
+                        Button {
                             Task { await lockManager.authenticate() }
+                        } label: {
+                            HStack(spacing: 8) {
+                                if lockManager.isAuthenticating {
+                                    ProgressView()
+                                        .tint(.white)
+                                } else {
+                                    Image(systemName: "lock.open.fill")
+                                }
+                                Text(lockManager.isAuthenticating ? "Đang xác thực..." : "Mở khóa bằng \(lockManager.biometricTypeLabel)")
+                                    .fontWeight(.semibold)
+                            }
+                            .padding(.horizontal, 20)
+                            .padding(.vertical, 10)
                         }
                         .buttonStyle(.borderedProminent)
+                        .disabled(lockManager.isAuthenticating)
                     }
+                    .padding()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(Color(.systemBackground))
+                    .background(Color(.systemBackground).ignoresSafeArea())
+                    .transition(.opacity)
                 }
             }
-            .onChange(of: scenePhase) { _, newPhase in
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .animation(.easeInOut(duration: 0.2), value: lockManager.isLocked)
+            .onChange(of: scenePhase, initial: true) { _, newPhase in
                 lockManager.handleScenePhase(newPhase)
             }
         }

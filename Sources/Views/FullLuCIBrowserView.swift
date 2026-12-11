@@ -29,7 +29,7 @@ struct FullLuCIMenuBrowserView: View {
                 if URL(string: currentURLString)?.scheme?.lowercased() == "http" {
                     HStack(spacing: 8) {
                         Image(systemName: "lock.open.trianglebadge.exclamationmark").foregroundStyle(.orange)
-                        Text("Káº¿t ná»‘i HTTP khÃ´ng mÃ£ hÃ³a â€” chá»‰ dÃ¹ng qua LAN tin cáº­y hoáº·c VPN/Tailscale.")
+                        Text("Kết nối HTTP không mã hóa — chỉ dùng qua LAN tin cậy hoặc VPN/Tailscale.")
                             .font(.caption2)
                     }
                     .padding(8)
@@ -49,7 +49,7 @@ struct FullLuCIMenuBrowserView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("ÄÃ³ng") { dismiss() }
+                    Button("Đóng") { dismiss() }
                 }
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     Button {

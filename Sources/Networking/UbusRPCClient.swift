@@ -8,10 +8,10 @@ enum UbusRPCError: Error, LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .invalidResponse: return "Pháº£n há»“i HTTP khÃ´ng há»£p lá»‡ tá»« ubus."
-        case .httpStatus(let code): return "Lá»—i HTTP \(code) khi gá»i ubus."
-        case .rpcCode(let code, let msg): return "ubus tráº£ lá»—i \(code): \(msg)"
-        case .missingToken: return "KhÃ´ng nháº­n Ä‘Æ°á»£c phiÃªn Ä‘Äƒng nháº­p ubus."
+        case .invalidResponse: return "Phản hồi HTTP không hợp lệ từ ubus."
+        case .httpStatus(let code): return "Lỗi HTTP \(code) khi gọi ubus."
+        case .rpcCode(let code, let msg): return "ubus trả lỗi \(code): \(msg)"
+        case .missingToken: return "Không nhận được phiên đăng nhập ubus."
         }
     }
 }
@@ -71,7 +71,7 @@ actor UbusRPCClient {
             throw UbusRPCError.invalidResponse
         }
         guard code == 0 else {
-            throw UbusRPCError.rpcCode(code, "Lá»—i gá»i \(object).\(method)")
+            throw UbusRPCError.rpcCode(code, "Lỗi gọi \(object).\(method)")
         }
         if result.count > 1, let dict = result[1] as? [String: Any] {
             return dict

@@ -80,7 +80,7 @@ struct FleetRootNavigationView: View {
     private func detailView(for routerID: UUID) -> some View {
         let item = fleetViewModel.items.first { $0.id == routerID }
         let title = item?.name ?? "Router"
-        let routeLabel = fleetViewModel.activeEndpoint(for: routerID).map { "\($0.label) (\($0.host):\($0.sshPort))" } ?? "ChÆ°a káº¿t ná»‘i"
+        let routeLabel = fleetViewModel.activeEndpoint(for: routerID).map { "\($0.label) (\($0.host):\($0.sshPort))" } ?? "Chưa kết nối"
         let luciURL = fleetViewModel.luciURL(for: routerID)
 
         if let telemetry = fleetViewModel.telemetry(for: routerID) {
@@ -97,8 +97,8 @@ struct FleetRootNavigationView: View {
             )
         } else {
             VStack(spacing: 12) {
-                Text("ChÆ°a cÃ³ dá»¯ liá»‡u tá»« \(title)")
-                Button("Thu tháº­p ngay") {
+                Text("Chưa có dữ liệu từ \(title)")
+                Button("Thu thập ngay") {
                     Task { await fleetViewModel.refresh(routerID: routerID) }
                 }
                 .buttonStyle(.borderedProminent)

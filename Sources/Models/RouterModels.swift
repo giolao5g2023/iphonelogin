@@ -10,16 +10,26 @@ enum RouterReachability: String, Codable {
 enum ActiveRouteKind: String, Codable {
     case lan = "LAN"
     case vpn = "VPN / Tailscale"
-    case none = "ChÆ°a káº¿t ná»‘i"
+    case none = "Chưa kết nối"
 }
 
 enum RouteSelectionPolicy: String, Codable, CaseIterable, Identifiable {
-    case autoPreferLAN = "Tá»± Ä‘á»™ng (Æ¯u tiÃªn LAN)"
-    case autoPreferVPN = "Tá»± Ä‘á»™ng (Æ¯u tiÃªn VPN)"
-    case lanOnly = "Chá»‰ dÃ¹ng LAN"
-    case vpnOnly = "Chá»‰ dÃ¹ng VPN"
+    // rawValue được lưu trong UserDefaults nên phải cố định, không dùng chữ hiển thị.
+    case autoPreferLAN
+    case autoPreferVPN
+    case lanOnly
+    case vpnOnly
 
     var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .autoPreferLAN: return "Tự động (Ưu tiên LAN)"
+        case .autoPreferVPN: return "Tự động (Ưu tiên VPN)"
+        case .lanOnly: return "Chỉ dùng LAN"
+        case .vpnOnly: return "Chỉ dùng VPN"
+        }
+    }
 }
 
 struct RouterEndpointCandidate: Codable, Equatable, Hashable, Sendable {
@@ -74,7 +84,7 @@ struct ManagedRouterProfile: Identifiable, Codable, Equatable, Hashable {
             ManagedRouterProfile(
                 id: UUID(),
                 name: "MT_MEDIA",
-                roleSubtitle: "x86 Router & Server Â· OpenWrt",
+                roleSubtitle: "x86 Router & Server · OpenWrt",
                 sshUsername: "root",
                 sshKeyID: "mt_media_ed25519",
                 ubusUsername: "root",

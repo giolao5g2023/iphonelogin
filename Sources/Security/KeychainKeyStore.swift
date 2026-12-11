@@ -10,11 +10,11 @@ enum KeychainKeyStoreError: Error, LocalizedError {
     var errorDescription: String? {
         switch self {
         case .keyNotFound:
-            return "ChÆ°a táº¡o hoáº·c chÆ°a tÃ¬m tháº¥y khÃ³a SSH Ed25519 trong Keychain."
+            return "Chưa tạo hoặc chưa tìm thấy khóa SSH Ed25519 trong Keychain."
         case .invalidKeyData:
-            return "Dá»¯ liá»‡u khÃ³a SSH Ed25519 khÃ´ng há»£p lá»‡."
+            return "Dữ liệu khóa SSH Ed25519 không hợp lệ."
         case .unhandledStatus(let status):
-            return "Lá»—i lÆ°u trá»¯ Keychain (mÃ£ \(status))."
+            return "Lỗi lưu trữ Keychain (mã \(status))."
         }
     }
 }
@@ -66,8 +66,8 @@ final class KeychainKeyStore: @unchecked Sendable {
 
     func loadPrivateKey(keyID: String) throws -> Curve25519.Signing.PrivateKey {
         var query = baseQuery(for: keyID)
-        query[kSecReturnData as String] = kCFBooleanTrue
-        query[kSecMatchLimit as String] = kSecMatchLimitOne
+        query[kSecReturnData as String] = kCFBooleanTrue as Any
+        query[kSecMatchLimit as String] = kSecMatchLimitOne as Any
 
         var item: CFTypeRef?
         let status = SecItemCopyMatching(query as CFDictionary, &item)
@@ -95,8 +95,8 @@ final class KeychainKeyStore: @unchecked Sendable {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
-            kSecReturnAttributes as String: kCFBooleanTrue,
-            kSecMatchLimit as String: kSecMatchLimitAll
+            kSecReturnAttributes as String: kCFBooleanTrue as Any,
+            kSecMatchLimit as String: kSecMatchLimitAll as Any
         ]
         var result: CFTypeRef?
         guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess,

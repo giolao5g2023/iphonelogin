@@ -95,10 +95,9 @@ final class FleetViewModel: ObservableObject {
         await withTaskGroup(of: Void.self) { group in
             for profile in snapshot {
                 group.addTask { [weak self] in
-                    guard let self else { return }
                     await semaphore.acquire()
-                    defer { Task { await semaphore.release() } }
-                    await self.performRefresh(profile: profile)
+                    if let self { await self.performRefresh(profile: profile) }
+                    await semaphore.release()
                 }
             }
         }
@@ -116,7 +115,7 @@ final class FleetViewModel: ObservableObject {
     private func performRefresh(profile: ManagedRouterProfile) async {
         let candidates = profile.orderedCandidates()
         guard !candidates.isEmpty else {
-            markOffline(profile: profile, reason: "ChÆ°a cáº¥u hÃ¬nh Ä‘Æ°á»ng káº¿t ná»‘i LAN/VPN")
+            markOffline(profile: profile, reason: "Chưa cấu hình đường kết nối LAN/VPN")
             return
         }
 
@@ -137,22 +136,22 @@ final class FleetViewModel: ObservableObject {
             let drops = computeDropAlerts(current: res.telemetry, previous: prev)
             let reachability: RouterReachability = drops.contains { $0.deltaCount > 0 } ? .degraded : .online
             let routeKind: ActiveRouteKind = res.usedEndpoint.isLAN ? .lan : .vpn
-            let wanText = res.telemetry.wanIPv4.map { "WAN \($0)" } ?? "WAN: theo giao diá»‡n"
+            let wanText = res.telemetry.wanIPv4.map { "WAN \($0)" } ?? "WAN: theo giao diện"
 
             let cc = (res.telemetry.tcpCongestionControl ?? "N/A").uppercased()
             let qdisc = res.telemetry.defaultQdisc ?? "default"
-            let offload = (res.telemetry.flowOffloadHWEnabled == true) ? "HW ON" : ((res.telemetry.flowOffloadEnabled == true) ? "SW ON" : "Táº®T")
+            let offload = (res.telemetry.flowOffloadHWEnabled == true) ? "HW ON" : ((res.telemetry.flowOffloadEnabled == true) ? "SW ON" : "TẮT")
 
             let updated = RouterFleetItem(
                 id: profile.id,
                 name: profile.name,
-                subtitle: "\(res.telemetry.modelText) Â· \(res.usedEndpoint.host)",
+                subtitle: "\(res.telemetry.modelText) · \(res.usedEndpoint.host)",
                 status: reachability,
                 activeRoute: routeKind,
                 activeEndpointLabel: "\(res.usedEndpoint.label) :\(res.usedEndpoint.sshPort)",
                 wanSummary: wanText,
-                uptimeText: "Cháº¡y \(formatUptime(res.telemetry.uptimeSeconds))",
-                tcpProfileText: "TCP: \(cc) + \(qdisc) Â· Offload: \(offload)",
+                uptimeText: "Chạy \(formatUptime(res.telemetry.uptimeSeconds))",
+                tcpProfileText: "TCP: \(cc) + \(qdisc) · Offload: \(offload)",
                 dropAlerts: drops,
                 lastUpdated: res.telemetry.collectedAt
             )
@@ -163,7 +162,7 @@ final class FleetViewModel: ObservableObject {
     }
 
     private func computeDropAlerts(current: RouterNativeTelemetry, previous: RouterNativeTelemetry?) -> [DropAlertSummary] {
-        let prevMap = Dictionary(uniqueKeysWithValues: (previous?.interfaces ?? []).map { ($0.name, $0) })
+        let prevMap = Dictionary((previous?.interfaces ?? []).map { ($0.name, $0) }, uniquingKeysWith: { _, new in new })
         var alerts: [DropAlertSummary] = []
 
         for iface in current.interfaces {
@@ -200,7 +199,7 @@ final class FleetViewModel: ObservableObject {
                 status: .offline,
                 activeRoute: .none,
                 activeEndpointLabel: "",
-                wanSummary: prev?.wanSummary ?? "Ngoáº¡i tuyáº¿n",
+                wanSummary: prev?.wanSummary ?? "Ngoại tuyến",
                 uptimeText: prev?.uptimeText ?? "--",
                 tcpProfileText: prev?.tcpProfileText ?? "",
                 dropAlerts: prev?.dropAlerts ?? [],
@@ -214,11 +213,11 @@ final class FleetViewModel: ObservableObject {
         return RouterFleetItem(
             id: profile.id,
             name: profile.name,
-            subtitle: host.isEmpty ? profile.roleSubtitle : "\(profile.roleSubtitle) Â· \(host)",
+            subtitle: host.isEmpty ? profile.roleSubtitle : "\(profile.roleSubtitle) · \(host)",
             status: .checking,
             activeRoute: .none,
             activeEndpointLabel: "",
-            wanSummary: "Äang kiá»ƒm tra...",
+            wanSummary: "Đang kiểm tra...",
             uptimeText: "--",
             tcpProfileText: "",
             dropAlerts: [],

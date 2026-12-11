@@ -1,23 +1,23 @@
 import Foundation
 
 enum RouterDashboardCardKind: String, Identifiable, Codable, CaseIterable {
-    case systemAndResource = "Há»‡ thá»‘ng & TÃ i nguyÃªn"
+    case systemAndResource = "Hệ thống & Tài nguyên"
     case tcpAndOffload = "TCP (BBR + fq) & Offload"
-    case packetDropAlerts = "Cáº£nh bÃ¡o Rá»›t gÃ³i (Drop)"
-    case activeInterfaces = "Danh sÃ¡ch Giao diá»‡n & Tunnel"
+    case packetDropAlerts = "Cảnh báo Rớt gói (Drop)"
+    case activeInterfaces = "Danh sách Giao diện & Tunnel"
 
     var id: String { rawValue }
 
     var descriptionText: String {
         switch self {
         case .systemAndResource:
-            return "Hostname, uptime, load 1 phÃºt vÃ  bá»™ nhá»› RAM"
+            return "Hostname, uptime, load 1 phút và bộ nhớ RAM"
         case .tcpAndOffload:
-            return "Tráº¡ng thÃ¡i Ä‘iá»u khiá»ƒn TCP, hÃ ng Ä‘á»£i qdisc vÃ  flow offload"
+            return "Trạng thái điều khiển TCP, hàng đợi qdisc và flow offload"
         case .packetDropAlerts:
-            return "Theo dÃµi tÄƒng rá»›t gÃ³i RX/TX trÃªn tá»«ng giao diá»‡n"
+            return "Theo dõi tăng rớt gói RX/TX trên từng giao diện"
         case .activeInterfaces:
-            return "Tá»•ng quan tráº¡ng thÃ¡i vÃ  thÃ´ng lÆ°á»£ng cÃ¡c cá»•ng/tunnel"
+            return "Tổng quan trạng thái và thông lượng các cổng/tunnel"
         }
     }
 
@@ -80,12 +80,14 @@ enum LocalPersistence {
     private static let dashboardKey = "GioLaoServer.DashboardConfigs.v1"
 
     static func loadProfiles() -> [ManagedRouterProfile] {
-        guard let data = UserDefaults.standard.data(forKey: profilesKey),
-              let decoded = try? JSONDecoder().decode([ManagedRouterProfile].self, from: data),
-              !decoded.isEmpty else {
-            return ManagedRouterProfile.sampleDefaultProfiles()
+        guard let data = UserDefaults.standard.data(forKey: profilesKey) else {
+            // Lần chạy đầu: tạo hồ sơ mẫu và lưu lại để UUID không đổi giữa các lần mở app.
+            let samples = ManagedRouterProfile.sampleDefaultProfiles()
+            saveProfiles(samples)
+            return samples
         }
-        return decoded
+        // Danh sách rỗng là hợp lệ (người dùng đã xóa hết) nên không tạo lại hồ sơ mẫu.
+        return (try? JSONDecoder().decode([ManagedRouterProfile].self, from: data)) ?? []
     }
 
     static func saveProfiles(_ profiles: [ManagedRouterProfile]) {

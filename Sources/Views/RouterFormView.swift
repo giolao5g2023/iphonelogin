@@ -21,59 +21,59 @@ struct RouterFormView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("ThÃ´ng tin Router") {
-                    TextField("TÃªn router (vd: MT_MEDIA)", text: $name)
-                    TextField("MÃ´ táº£ (vd: x86 Router & Server)", text: $roleSubtitle)
-                    Picker("Cháº¿ Ä‘á»™ chá»n Ä‘Æ°á»ng", selection: $routePolicy) {
+                Section("Thông tin Router") {
+                    TextField("Tên router (vd: MT_MEDIA)", text: $name)
+                    TextField("Mô tả (vd: x86 Router & Server)", text: $roleSubtitle)
+                    Picker("Chế độ chọn đường", selection: $routePolicy) {
                         ForEach(RouteSelectionPolicy.allCases) { p in
-                            Text(p.rawValue).tag(p)
+                            Text(p.title).tag(p)
                         }
                     }
                 }
 
-                Section("ÄÆ°á»ng káº¿t ná»‘i LAN") {
+                Section("Đường kết nối LAN") {
                     TextField("IP LAN (vd: 192.168.199.1)", text: $lanHost)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                    TextField("Cá»•ng SSH LAN", text: $lanPort)
+                    TextField("Cổng SSH LAN", text: $lanPort)
                         .keyboardType(.numberPad)
                 }
 
-                Section("ÄÆ°á»ng káº¿t ná»‘i Tá»« xa / VPN / Tailscale") {
-                    TextField("Host / IP VPN (vd: rtmp.vn hoáº·c 100.64.x.x)", text: $vpnHost)
+                Section("Đường kết nối Từ xa / VPN / Tailscale") {
+                    TextField("Host / IP VPN (vd: rtmp.vn hoặc 100.64.x.x)", text: $vpnHost)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                    TextField("Cá»•ng SSH VPN", text: $vpnPort)
+                    TextField("Cổng SSH VPN", text: $vpnPort)
                         .keyboardType(.numberPad)
                 }
 
-                Section("XÃ¡c thá»±c SSH & LuCI Web") {
-                    TextField("TÃ i khoáº£n SSH", text: $sshUsername)
+                Section("Xác thực SSH & LuCI Web") {
+                    TextField("Tài khoản SSH", text: $sshUsername)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
 
                     if !availableKeyIDs.isEmpty {
-                        Picker("KhÃ³a SSH Ä‘Ã£ táº¡o", selection: $sshKeyID) {
+                        Picker("Khóa SSH đã tạo", selection: $sshKeyID) {
                             ForEach(availableKeyIDs, id: \.self) { id in
                                 Text(id).tag(id)
                             }
                         }
                     }
-                    TextField("MÃ£ khÃ³a Keychain (Key ID)", text: $sshKeyID)
+                    TextField("Mã khóa Keychain (Key ID)", text: $sshKeyID)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
 
-                    TextField("Äá»‹a chá»‰ LuCI Web (tÃ¹y chá»n)", text: $luciURLString)
+                    TextField("Địa chỉ LuCI Web (tùy chọn)", text: $luciURLString)
                         .keyboardType(.URL)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                 }
             }
-            .navigationTitle(existingProfile == nil ? "ThÃªm Router" : "Sá»­a Router")
+            .navigationTitle(existingProfile == nil ? "Thêm Router" : "Sửa Router")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Há»§y") { dismiss() }
+                    Button("Hủy") { dismiss() }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("LÆ°u") {

@@ -7,7 +7,8 @@ final class BiometricAppLockManager: ObservableObject {
     @Published var isBiometricLockEnabled: Bool {
         didSet {
             UserDefaults.standard.set(isBiometricLockEnabled, forKey: Self.storageKey)
-            isLocked = isBiometricLockEnabled
+            // Chỉ mở khóa khi tắt; bật khóa khi đang dùng app thì chỉ khóa lúc app xuống nền.
+            if !isBiometricLockEnabled { isLocked = false }
         }
     }
     @Published private(set) var isLocked: Bool
@@ -30,7 +31,7 @@ final class BiometricAppLockManager: ObservableObject {
         if ctx.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &err) {
             biometricTypeLabel = (ctx.biometryType == .touchID) ? "Touch ID" : "Face ID"
         } else {
-            biometricTypeLabel = "Máº­t mÃ£ thiáº¿t bá»‹"
+            biometricTypeLabel = "Mật mã thiết bị"
         }
     }
 
@@ -56,7 +57,7 @@ final class BiometricAppLockManager: ObservableObject {
 
         let ctx = LAContext()
         do {
-            let ok = try await ctx.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Má»Ÿ khÃ³a GiÃ³ LÃ o Server")
+            let ok = try await ctx.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Mở khóa Gió Lào Server")
             isLocked = !ok
         } catch {
             isLocked = true

@@ -5,44 +5,77 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: build-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-ios-ipa:
     runs-on: macos-15
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash   # bật pipefail để lỗi xcodebuild không bị `tee` che mất
 
     steps:
       - name: Tai ma nguon
         uses: actions/checkout@v4
 
+      - name: Thong tin Xcode
+        run: xcodebuild -version
+
       - name: Cai dat XcodeGen
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
         run: brew install xcodegen
 
       - name: Sinh du an Xcode tu project.yml
-        run: xcodegen generate
-
-      - name: Giai quyet Swift Package Dependencies
-        run: xcodebuild -resolvePackageDependencies -project GioLaoServer.xcodeproj -scheme GioLaoServer
+        run: |
+          xcodegen generate
+          # Info.plist phai con nguyen khoa Face ID / mang noi bo sau khi sinh du an
+          grep -q NSFaceIDUsageDescription Resources/Info.plist
 
       - name: Build ung dung Release (Khong ky chung chi)
         run: |
-          xcodebuild clean build \
+          xcodebuild build \
             -project GioLaoServer.xcodeproj \
             -scheme GioLaoServer \
             -configuration Release \
             -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
             -derivedDataPath build \
+            -clonedSourcePackagesDirPath SourcePackages \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY=""
+            CODE_SIGN_IDENTITY="" \
+            2>&1 | tee build.log
 
       - name: Dong goi thanh file .ipa
         run: |
+          APP="build/Build/Products/Release-iphoneos/GioLaoServer.app"
+          test -d "$APP"
+          rm -rf Payload GioLaoServer-unsigned.ipa
           mkdir -p Payload
-          cp -r "build/Build/Products/Release-iphoneos/GiÃ³ LÃ o Server.app" Payload/
-          zip -r -y GioLaoServer-unsigned.ipa Payload
+          cp -R "$APP" Payload/
+          zip -qr -y GioLaoServer-unsigned.ipa Payload
+          ls -lh GioLaoServer-unsigned.ipa
 
       - name: Tai len Artifact IPA
         uses: actions/upload-artifact@v4
         with:
           name: GioLaoServer-IPA
           path: GioLaoServer-unsigned.ipa
+          if-no-files-found: error
           retention-days: 30
+
+      - name: Tai len log build khi that bai
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: ignore
+          retention-days: 7

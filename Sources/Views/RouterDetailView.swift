@@ -13,7 +13,7 @@ struct RouterTelemetryDetailView: View {
     @State private var onlyDrops: Bool = false
 
     private var prevMap: [String: InterfaceTrafficStat] {
-        Dictionary(uniqueKeysWithValues: (previousTelemetry?.interfaces ?? []).map { ($0.name, $0) })
+        Dictionary((previousTelemetry?.interfaces ?? []).map { ($0.name, $0) }, uniquingKeysWith: { _, new in new })
     }
 
     private var filteredInterfaces: [InterfaceTrafficStat] {
@@ -29,23 +29,23 @@ struct RouterTelemetryDetailView: View {
 
     var body: some View {
         List {
-            Section("ThÃ´ng sá»‘ há»‡ thá»‘ng & NhÃ¢n Kernel") {
-                LabeledContent("ÄÆ°á»ng káº¿t ná»‘i", value: activeRouteLabel)
+            Section("Thông số hệ thống & Nhân Kernel") {
+                LabeledContent("Đường kết nối", value: activeRouteLabel)
                 if let wan = telemetry.wanIPv4 {
                     LabeledContent("IPv4 WAN", value: wan).font(.subheadline.monospaced())
                 }
-                LabeledContent("Thiáº¿t bá»‹", value: telemetry.modelText)
+                LabeledContent("Thiết bị", value: telemetry.modelText)
                 LabeledContent("Load (1m)", value: String(format: "%.2f", telemetry.load1m))
-                LabeledContent("Äiá»u khiá»ƒn TCP", value: (telemetry.tcpCongestionControl ?? "N/A").uppercased())
-                LabeledContent("HÃ ng Ä‘á»£i Qdisc", value: telemetry.defaultQdisc ?? "máº·c Ä‘á»‹nh")
+                LabeledContent("Điều khiển TCP", value: (telemetry.tcpCongestionControl ?? "N/A").uppercased())
+                LabeledContent("Hàng đợi Qdisc", value: telemetry.defaultQdisc ?? "mặc định")
                 LabeledContent(
-                    "Chuyá»ƒn táº£i luá»“ng",
-                    value: telemetry.flowOffloadHWEnabled == true ? "HW Báº¬T" : (telemetry.flowOffloadEnabled == true ? "SW Báº¬T" : "Táº®T")
+                    "Chuyển tải luồng",
+                    value: telemetry.flowOffloadHWEnabled == true ? "HW BẬT" : (telemetry.flowOffloadEnabled == true ? "SW BẬT" : "TẮT")
                 )
             }
 
-            Section("Bá»™ Ä‘áº¿m RX / TX / Drop (\(filteredInterfaces.count))") {
-                Toggle("Chá»‰ hiá»‡n giao diá»‡n cÃ³ rá»›t gÃ³i (Drop)", isOn: $onlyDrops)
+            Section("Bộ đếm RX / TX / Drop (\(filteredInterfaces.count))") {
+                Toggle("Chỉ hiện giao diện có rớt gói (Drop)", isOn: $onlyDrops)
 
                 ForEach(filteredInterfaces) { iface in
                     let p = prevMap[iface.name]
@@ -57,7 +57,7 @@ struct RouterTelemetryDetailView: View {
                             Text(iface.name).font(.body.weight(.semibold).monospaced())
                             Spacer()
                             if rxDelta > 0 || txDelta > 0 {
-                                Text("DROP TÄ‚NG")
+                                Text("DROP TĂNG")
                                     .font(.caption2.weight(.bold))
                                     .padding(.horizontal, 6)
                                     .padding(.vertical, 2)
@@ -67,7 +67,7 @@ struct RouterTelemetryDetailView: View {
                             }
                         }
 
-                        Text("RX: \(ByteCountFormatter.string(fromByteCount: Int64(clamping: iface.rxBytes), countStyle: .binary)) Â· TX: \(ByteCountFormatter.string(fromByteCount: Int64(clamping: iface.txBytes), countStyle: .binary))")
+                        Text("RX: \(ByteCountFormatter.string(fromByteCount: Int64(clamping: iface.rxBytes), countStyle: .binary)) · TX: \(ByteCountFormatter.string(fromByteCount: Int64(clamping: iface.txBytes), countStyle: .binary))")
                             .font(.caption.monospacedDigit())
                             .foregroundStyle(.secondary)
 
@@ -83,7 +83,7 @@ struct RouterTelemetryDetailView: View {
                 }
             }
         }
-        .searchable(text: $searchText, prompt: "TÃ¬m giao diá»‡n (eth0, pppoe-wan, 5GVPN...)")
+        .searchable(text: $searchText, prompt: "Tìm giao diện (eth0, pppoe-wan, 5GVPN...)")
         .navigationTitle(routerTitle)
         .navigationBarTitleDisplayMode(.inline)
         .refreshable { onRefresh() }
